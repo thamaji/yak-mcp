@@ -1,4 +1,5 @@
 import {
+  ActionIcon,
   Button,
   Code,
   Divider,
@@ -19,6 +20,7 @@ import {
   Title,
 } from "@mantine/core";
 import { isNotEmpty, matches, useForm } from "@mantine/form";
+import { ArrowCounterClockwiseIcon } from "@phosphor-icons/react";
 import React, { useEffect, useState } from "react";
 
 export const Config: React.FC = () => {
@@ -53,8 +55,11 @@ export const Config: React.FC = () => {
         },
         irodoritts: {
           baseURL: "http://localhost:8088",
-          voice: null as string | null,
+          useReferenceVoice: false,
+          voice: "none",
+          voiceCaption: "",
           caption: "",
+          seed: 0,
           volume: 1.0,
           rate: 1.0,
         },
@@ -150,8 +155,11 @@ export const Config: React.FC = () => {
           },
           irodoritts: {
             baseURL: config.tts.irodoritts.baseURL,
+            useReferenceVoice: config.tts.irodoritts.useReferenceVoice,
             voice: config.tts.irodoritts.voice,
+            voiceCaption: config.tts.irodoritts.voiceCaption,
             caption: config.tts.irodoritts.caption,
+            seed: config.tts.irodoritts.seed,
             volume: config.tts.irodoritts.volume * 100,
             rate: config.tts.irodoritts.rate * 100,
           },
@@ -196,8 +204,11 @@ export const Config: React.FC = () => {
             },
             irodoritts: {
               baseURL: values.tts.irodoritts.baseURL,
-              voice: values.tts.irodoritts.voice,
-              caption: values.tts.irodoritts.caption,
+              useReferenceVoice: values.tts.irodoritts.useReferenceVoice,
+              voice: values.tts.irodoritts.voice.trim() === "" ? "none" : values.tts.irodoritts.voice.trim(),
+              voiceCaption: values.tts.irodoritts.voiceCaption.trim(),
+              caption: values.tts.irodoritts.caption.trim(),
+              seed: values.tts.irodoritts.seed,
               volume: values.tts.irodoritts.volume / 100,
               rate: values.tts.irodoritts.rate / 100,
             },
@@ -371,7 +382,7 @@ export const Config: React.FC = () => {
                 onChange={(value) => form.setFieldValue("tts.webSpeechAPI.pitch", value)}
               />
 
-              <InputLabel mt="sm">Rate</InputLabel>
+              <InputLabel mt="sm">Speed</InputLabel>
               <Slider
                 mb="md"
                 min={1}
@@ -447,7 +458,7 @@ export const Config: React.FC = () => {
                 onChange={(value) => form.setFieldValue("tts.voicevox.pitch", value)}
               />
 
-              <InputLabel mt="sm">Rate</InputLabel>
+              <InputLabel mt="sm">Speed</InputLabel>
               <Slider
                 mb="md"
                 min={50}
@@ -482,28 +493,59 @@ export const Config: React.FC = () => {
                 {...form.getInputProps("tts.irodoritts.baseURL")}
               />
 
-              <InputLabel mt="sm">Reference Voice</InputLabel>
-              <InputDescription>
-                Selects the reference voice used for speech synthesis. Leave empty to generate speech without a
-                reference voice.
-                <br />
-                See:{" "}
-                {form.values.tts.irodoritts.baseURL.trim()
-                  ? `${form.values.tts.irodoritts.baseURL.trim()}/v1/audio/voices`
-                  : "http://localhost:8088/v1/audio/voices"}
-              </InputDescription>
-              <TextInput
-                placeholder=""
-                value={form.values.tts.irodoritts.voice ?? ""}
-                onChange={(value) => {
-                  const voice = value.currentTarget.value.trim();
-                  form.setFieldValue("tts.irodoritts.voice", voice === "" ? null : voice);
+              <InputLabel mt="sm">Use reference voice</InputLabel>
+              <Select
+                data={[
+                  { label: "Yes", value: "yes" },
+                  { label: "No", value: "no" },
+                ]}
+                clearable={false}
+                value={form.values.tts.irodoritts.useReferenceVoice ? "yes" : "no"}
+                onChange={(useReferenceVoice) => {
+                  if (!useReferenceVoice) {
+                    return;
+                  }
+                  form.setFieldValue("tts.irodoritts.useReferenceVoice", useReferenceVoice === "yes");
                 }}
               />
 
-              <InputLabel mt="sm">Caption</InputLabel>
+              {form.values.tts.irodoritts.useReferenceVoice ? (
+                <>
+                  <InputLabel mt="sm">Reference voice</InputLabel>
+                  <InputDescription>
+                    Selects the reference voice used for speech synthesis. Leave empty to generate speech without a
+                    reference voice.
+                    <br />
+                    See:{" "}
+                    {form.values.tts.irodoritts.baseURL.trim()
+                      ? `${form.values.tts.irodoritts.baseURL.trim()}/v1/audio/voices`
+                      : "http://localhost:8088/v1/audio/voices"}
+                  </InputDescription>
+                  <TextInput
+                    placeholder=""
+                    key={form.key("tts.irodoritts.voice")}
+                    {...form.getInputProps("tts.irodoritts.voice")}
+                  />
+                </>
+              ) : (
+                <>
+                  <InputLabel mt="sm">Voice caption</InputLabel>
+                  <InputDescription>
+                    Describe the speaker in natural language. Leave this field empty when using a MeanFlow model.
+                  </InputDescription>
+                  <Textarea
+                    autosize
+                    minRows={4}
+                    placeholder=""
+                    key={form.key("tts.irodoritts.voiceCaption")}
+                    {...form.getInputProps("tts.irodoritts.voiceCaption")}
+                  />
+                </>
+              )}
+
+              <InputLabel mt="sm">Style caption</InputLabel>
               <InputDescription>
-                Describes the desired voice characteristics, speaking style, and emotions.
+                Describe the speaking style in natural language.
               </InputDescription>
               <Textarea
                 autosize
@@ -511,6 +553,22 @@ export const Config: React.FC = () => {
                 placeholder=""
                 key={form.key("tts.irodoritts.caption")}
                 {...form.getInputProps("tts.irodoritts.caption")}
+              />
+
+              <InputLabel mt="sm">Seed</InputLabel>
+              <NumberInput
+                min={0}
+                max={4294967295}
+                hideControls
+                key={form.key("tts.irodoritts.seed")}
+                {...form.getInputProps("tts.irodoritts.seed")}
+                rightSection={
+                  <ActionIcon variant="transparent" onClick={() => {
+                    form.setFieldValue("tts.irodoritts.seed", Math.floor(Math.random() * 4294967296));
+                  }}>
+                    <ArrowCounterClockwiseIcon style={{ width: '70%', height: '70%' }} />
+                  </ActionIcon>
+                }
               />
 
               <InputLabel mt="sm">Volume</InputLabel>
@@ -527,7 +585,7 @@ export const Config: React.FC = () => {
                 onChange={(value) => form.setFieldValue("tts.irodoritts.volume", value)}
               />
 
-              <InputLabel mt="sm">Rate</InputLabel>
+              <InputLabel mt="sm">Speed</InputLabel>
               <Slider
                 mb="md"
                 min={25}

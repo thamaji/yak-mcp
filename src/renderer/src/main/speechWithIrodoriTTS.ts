@@ -1,6 +1,8 @@
 import { avatarStore } from "./avatarStore";
 import type { SpeechRequest } from "./model";
 
+let model: string | undefined = undefined;
+
 export async function speechWithIrodoriTTS({ text, state, config }: SpeechRequest) {
   const waitingPath = config.avatar.waiting.path;
   const speakingPath = config.avatar.states.find((state_: any) => state_.key === state)?.path ?? waitingPath;
@@ -8,34 +10,54 @@ export async function speechWithIrodoriTTS({ text, state, config }: SpeechReques
   const baseURL = config.tts.irodoritts.baseURL.replace(/\/+$/, "");
 
   // サーバーが現在受け付けているモデルIDを取得
-  const healthResponse = await fetch(`${baseURL}/health`);
-
-  if (!healthResponse.ok) {
-    throw new Error("failed to get irodori-tts server status");
-  }
-
-  const health = await healthResponse.json();
-  const model = health.model?.id;
-
-  if (typeof model !== "string" || !model) {
-    throw new Error("irodori-tts model ID was not found");
+  if (model === undefined) {
+    const healthResponse = await fetch(`${baseURL}/health`);
+    if (!healthResponse.ok) {
+      throw new Error("failed to get irodori-tts server status");
+    }
+    const health = await healthResponse.json();
+    model = health.model?.id ?? "irodori-tts";
   }
 
   // 音声合成
+  let voice = config.tts.irodoritts.voice.trim();
+  if (voice === "") {
+    voice = "none";
+  }
+  let voiceCaption = config.tts.irodoritts.voiceCaption.trim();
+  if (voiceCaption === "") {
+    voiceCaption = undefined;
+  }
+  let styleCaption = config.tts.irodoritts.caption.trim();
+  if (styleCaption === "") {
+    styleCaption = undefined;
+  }
+  const body = config.tts.irodoritts.useReferenceVoice ? ({
+    model,
+    input: text,
+    voice: voice,
+    response_format: "wav",
+    speed: config.tts.irodoritts.rate,
+    irodori: {
+      style_caption: styleCaption,
+      seed: config.tts.irodoritts.seed,
+    },
+  }) : ({
+    model,
+    input: text,
+    voice: "none",
+    response_format: "wav",
+    speed: config.tts.irodoritts.rate,
+    irodori: {
+      voice_caption: voiceCaption,
+      style_caption: styleCaption,
+      seed: config.tts.irodoritts.seed,
+    },
+  });
   const response = await fetch(`${baseURL}/v1/audio/speech`, {
     method: "POST",
     headers: { "Content-Type": "application/json" },
-    body: JSON.stringify({
-      model,
-      input: text,
-      voice: config.tts.irodoritts.voice ?? undefined,
-      response_format: "wav",
-      speed: config.tts.irodoritts.rate,
-      irodori: {
-        caption: config.tts.irodoritts.caption || undefined,
-        no_ref: config.tts.irodoritts.voice === null ? true : undefined,
-      },
-    }),
+    body: JSON.stringify(body),
   });
 
   if (!response.ok) {

@@ -66,7 +66,7 @@ https://github.com/user-attachments/assets/1143fea3-f8cb-4317-8869-c5e23d893e63
 * **Language:** 使用する言語を選択します。
 * **Volume:** 声の大きさを指定します。
 * **Pitch:** 声の高さを指定します。
-* **Rate:** 喋る速さを指定します。
+* **Speed:** 喋る速さを指定します。
 
 #### VOICEVOX / AivisSpeech
 
@@ -75,15 +75,17 @@ https://github.com/user-attachments/assets/1143fea3-f8cb-4317-8869-c5e23d893e63
 * **Speaker ID:** 話者IDを指定します。標準的なセットアップの場合、`http://localhost:50021/speakers` にアクセスすると、話者の一覧や話者IDを確認できます。
 * **Volume:** 声の大きさを指定します。
 * **Pitch:** 声の高さを指定します。
-* **Rate:** 喋る速さを指定します。
+* **Speed:** 喋る速さを指定します。
 
 #### Irodori-TTS
 
 * **Base URL:** Irodori-TTS Server のベース URL を指定します。標準的なセットアップでは `http://localhost:8088` を指定してください。また、yak-mcp から Irodori-TTS Server を利用するには、Irodori-TTS Server の環境変数に `IRODORI_CORS_ORIGINS='["*"]'` が指定されている必要があります。
-* **Reference Voice:** 音声合成に使用する参照音声を指定します。未指定の場合は参照音声を使用せず、声質を文章で指定する Voice Design を利用します。
-* **Caption:** 声の特徴や話し方、感情などを自然言語で指定します。例：「落ち着いた声で、穏やかに話す」
+* **Reference voice:** 音声合成に使用する参照音声の話者IDを指定します。
+* **Voice caption:** 話者を自然言語で説明して指定します。MeanFlow モデルを利用するときは空白にしてください。
+* **Style caption:** 話し方を自然言語で説明して指定します。
+* **Seed:** 出力の再現性を得るためのシード値です。
 * **Volume:** 声の大きさを指定します。
-* **Rate:** 喋る速さを指定します。
+* **Speed:** 喋る速さを指定します。
 
 ### Avatar
 

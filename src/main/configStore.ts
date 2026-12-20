@@ -191,14 +191,24 @@ export class ConfigStore {
         config.tts.irodoritts.baseURL = DefaultConfig.tts.irodoritts.baseURL;
       }
 
+      if (config.tts.irodoritts.useReferenceVoice == null || typeof config.tts.irodoritts.useReferenceVoice !== "boolean") {
+        config.tts.irodoritts.useReferenceVoice = DefaultConfig.tts.irodoritts.useReferenceVoice;
+      }
+
       if (
-        config.tts.irodoritts.voice != null &&
-        (
-          typeof config.tts.irodoritts.voice !== "string" ||
-          config.tts.irodoritts.voice === ""
-        )
+        config.tts.irodoritts.voice == null ||
+        typeof config.tts.irodoritts.voice !== "string" ||
+        config.tts.irodoritts.voice === ""
       ) {
         config.tts.irodoritts.voice = DefaultConfig.tts.irodoritts.voice;
+      }
+
+      if (
+        config.tts.irodoritts.voiceCaption == null ||
+        typeof config.tts.irodoritts.voiceCaption !== "string" ||
+        config.tts.irodoritts.voiceCaption === ""
+      ) {
+        config.tts.irodoritts.voiceCaption = DefaultConfig.tts.irodoritts.voiceCaption;
       }
 
       if (
@@ -206,6 +216,15 @@ export class ConfigStore {
         typeof config.tts.irodoritts.caption !== "string"
       ) {
         config.tts.irodoritts.caption = DefaultConfig.tts.irodoritts.caption;
+      }
+
+      if (
+        config.tts.irodoritts.seed == null ||
+        !Number.isFinite(config.tts.irodoritts.seed) ||
+        config.tts.irodoritts.seed < 0 ||
+        config.tts.irodoritts.seed > 1
+      ) {
+        config.tts.irodoritts.seed = Math.floor(Math.random() * 4294967296);
       }
 
       if (

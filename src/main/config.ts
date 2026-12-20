@@ -25,8 +25,11 @@ export type Config = {
     };
     irodoritts: {
       baseURL: string,
-      voice: string | null,
-      caption: string,
+      useReferenceVoice: boolean,
+      voice: string, // reference voice id
+      voiceCaption: string,
+      caption: string, // style caption
+      seed: number,
       volume: number,
       rate: number,
     },
@@ -71,8 +74,11 @@ export const DefaultConfig: Config = {
     },
     irodoritts: {
       baseURL: "http://localhost:8088",
-      voice: null,
-      caption: "若い成人女性の声。女性らしい声質で、自然な中音域。明るく親しみやすく、少しくだけた話し方。",
+      useReferenceVoice: false,
+      voice: "none",
+      voiceCaption: "落ち着いた低めの女性の声。",
+      caption: "丁寧で穏やかな話し方。",
+      seed: 100,
       volume: 1.0,
       rate: 1.0,
     },

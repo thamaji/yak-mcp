@@ -67,7 +67,7 @@ For setup instructions, refer to each engine's repository:
 - **Language:** Select the language to use.
 - **Volume:** Specifies the voice volume.
 - **Pitch:** Specifies the voice pitch.
-- **Rate:** Specifies the speech rate.
+- **Speed:** Specifies the speech rate.
 
 #### VOICEVOX / AivisSpeech
 
@@ -76,15 +76,17 @@ For setup instructions, refer to each engine's repository:
 - **Speaker ID:** Specify the speaker ID. For a standard setup, access `http://localhost:50021/speakers` to view the list of speakers and their IDs.
 - **Volume:** Adjusts the voice volume.
 - **Pitch:** Adjusts the voice pitch.
-- **Rate:** Adjusts the speaking speed.
+- **Speed:** Adjusts the speaking speed.
 
 #### **Irodori-TTS**
 
 - **Base URL:** Specify the base URL of Irodori-TTS Server. For a standard setup, use `http://localhost:8088`. To use Irodori-TTS Server with yak-mcp, make sure the following environment variable is set in the server's `.env` file: `IRODORI_CORS_ORIGINS='["*"]'`.
-- **Reference Voice:** Selects the reference voice used for speech synthesis. If left unspecified, no reference voice is used, and Voice Design is enabled, allowing you to describe the desired voice characteristics using text.
-- **Caption:** Describes the desired voice characteristics, speaking style, and emotions using natural language. For example: "A calm voice speaking gently."
+- **Reference voice:** Specify the speaker ID of the reference voice to use for speech synthesis.
+- **Voice caption:** Describe the speaker in natural language. Leave this field empty when using a MeanFlow model.
+- **Style caption:** Describe the speaking style in natural language.
+- **Seed:** Specify a seed value to make output reproducible.
 - **Volume:** Adjusts the voice volume.
-- **Rate:** Adjusts the speaking speed.
+- **Speed:** Adjusts the speaking speed.
 
 ### Avatar
 
